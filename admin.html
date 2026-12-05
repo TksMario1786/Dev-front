@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin · DevBlog CMS</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+    <header class="admin-topbar">
+        <div class="admin-container admin-topbar__inner">
+            <div class="admin-topbar__brand">
+                <span class="admin-kicker">DEV-CMS // ADMIN</span>
+                <h1 class="admin-topbar__title">Panel de Control</h1>
+            </div>
+
+            <div class="admin-topbar__meta">
+                <span class="health-pill" id="api-health-status">CMS: Verificando...</span>
+                <nav class="admin-topbar__links" aria-label="Accesos rápidos">
+                    <a href="index.html" class="admin-btn admin-btn--ghost admin-btn--sm">Ver Landing</a>
+                    <a href="blog.html" class="admin-btn admin-btn--ghost admin-btn--sm">Ver Blog</a>
+                    <button type="button" class="admin-btn admin-btn--danger admin-btn--sm" id="logout-btn">
+                        Cerrar sesión
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+
+    <main class="admin-container admin-main">
+
+        <nav class="admin-tabs" role="tablist" aria-label="Secciones del panel">
+            <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="posts">
+                Artículos
+                <span class="admin-tab__badge" id="posts-count">0</span>
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="landing">
+                Landing y Perfil
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="contact">
+                Mensajes
+                <span class="admin-tab__badge admin-tab__badge--alert" id="contact-unread-badge" hidden>0</span>
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="metrics">
+                Métricas
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: ARTÍCULOS ==================== -->
+        <section class="admin-panel" data-tab-panel="posts">
+            <div class="admin-grid admin-grid--posts">
+                <div class="admin-card">
+                    <div class="admin-card__header">
+                        <h2 class="admin-card__title" id="post-form-title">Nuevo artículo</h2>
+                        <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="post-cancel-btn" hidden>
+                            Cancelar edición
+                        </button>
+                    </div>
+
+                    <form class="admin-form" id="post-form">
+                        <input type="hidden" id="post-id">
+
+                        <div class="admin-field">
+                            <label class="admin-label" for="post-title">Título *</label>
+                            <input type="text" class="admin-input" id="post-title" placeholder="Ej. Arquitectura limpia en Jetpack Compose" required>
+                        </div>
+
+                        <div class="admin-form__row">
+                            <div class="admin-field">
+                                <label class="admin-label" for="post-category">Categoría</label>
+                                <input type="text" class="admin-input" id="post-category" placeholder="Ej. frontend, mobile, backend">
+                            </div>
+                            <div class="admin-field">
+                                <label class="admin-label" for="post-author">Autor</label>
+                                <input type="text" class="admin-input" id="post-author" placeholder="Carlos Mario Muñoz Díaz">
+                            </div>
+                            <div class="admin-field">
+                                <label class="admin-label" for="post-status">Estado</label>
+                                <select class="admin-select" id="post-status">
+                                    <option value="draft">Borrador</option>
+                                    <option value="published">Publicado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="admin-field">
+                            <label class="admin-label" for="post-tags">Etiquetas (separadas por coma)</label>
+                            <input type="text" class="admin-input" id="post-tags" placeholder="javascript, css, api">
+                        </div>
+
+                        <div class="admin-field">
+                            <label class="admin-label" for="post-excerpt">Extracto / Resumen</label>
+                            <textarea class="admin-textarea" id="post-excerpt" rows="2" placeholder="Resumen breve para la tarjeta del blog..."></textarea>
+                        </div>
+
+                        <div class="admin-field">
+                            <label class="admin-label" for="post-content">Contenido *</label>
+                            <textarea class="admin-textarea" id="post-content" rows="8" placeholder="Escribe aquí el cuerpo completo del artículo..." required></textarea>
+                        </div>
+
+                        <div class="admin-field">
+                            <label class="admin-label" for="post-blocks">Bloques estructurados JSON (opcional)</label>
+                            <textarea class="admin-textarea admin-textarea--code" id="post-blocks" rows="4" placeholder='[{"type": "heading", "text": "Subtítulo"}, {"type": "paragraph", "text": "..."}]'></textarea>
+                        </div>
+
+                        <div class="admin-form__actions">
+                            <button type="submit" class="admin-btn admin-btn--primary" id="post-submit-btn">
+                                Crear artículo
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card__header">
+                        <div>
+                            <h2 class="admin-card__title">Artículos registrados</h2>
+                            <p class="admin-card__subtitle">Gestiona borradores y publicaciones del blog.</p>
+                        </div>
+                        <div class="admin-toolbar">
+                            <select class="admin-select admin-select--sm" id="posts-filter-status" aria-label="Filtrar artículos por estado">
+                                <option value="all">Todos</option>
+                                <option value="published">Publicados</option>
+                                <option value="draft">Borradores</option>
+                            </select>
+                            <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="posts-reload-btn">
+                                Recargar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="admin-list" id="posts-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: LANDING ==================== -->
+        <section class="admin-panel" data-tab-panel="landing" hidden>
+            <div class="admin-card">
+                <div class="admin-card__header">
+                    <div>
+                        <h2 class="admin-card__title">Configuración de la Landing</h2>
+                        <p class="admin-card__subtitle">Los cambios se reflejan en tiempo real en <code>index.html</code>.</p>
+                    </div>
+                    <span class="status-pill status-pill--draft" id="landing-default-badge" hidden>
+                        Usando valores por defecto
+                    </span>
+                </div>
+
+                <form class="admin-form" id="landing-form">
+                    <div class="avatar-editor">
+                        <img src="assets/images/perfil.jpg" alt="Vista previa del avatar" class="avatar-editor__preview" id="landing-avatar-preview">
+                        <div class="avatar-editor__controls">
+                            <div class="admin-field">
+                                <label class="admin-label" for="landing-avatar-file">Subir foto de perfil (se comprime automáticamente)</label>
+                                <input type="file" class="admin-input" id="landing-avatar-file" accept="image/jpeg,image/png,image/webp">
+                            </div>
+                            <div class="admin-field">
+                                <label class="admin-label" for="landing-avatar-url">O usar URL / ruta de imagen</label>
+                                <div class="avatar-editor__url-row">
+                                    <input type="text" class="admin-input" id="landing-avatar-url" placeholder="assets/images/perfil.jpg o https://...">
+                                    <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="landing-avatar-reset">
+                                        Restablecer
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="admin-help" id="landing-avatar-info"></p>
+                        </div>
+                    </div>
+
+                    <div class="admin-form__row">
+                        <div class="admin-field">
+                            <label class="admin-label" for="landing-name">Nombre completo</label>
+                            <input type="text" class="admin-input" id="landing-name" placeholder="Carlos Mario Muñoz Díaz">
+                        </div>
+                        <div class="admin-field">
+                            <label class="admin-label" for="landing-subtitle">Rol / Subtítulo</label>
+                            <input type="text" class="admin-input" id="landing-subtitle" placeholder="Desarrollador Full Stack en formación">
+                        </div>
+                    </div>
+
+                    <div class="admin-field">
+                        <label class="admin-label" for="landing-bio">Biografía</label>
+                        <textarea class="admin-textarea" id="landing-bio" rows="4" placeholder="Descripción personal para la sección Sobre mí..."></textarea>
+                    </div>
+
+                    <div class="admin-field">
+                        <label class="admin-label" for="landing-skills">Habilidades / Tecnologías (separadas por coma)</label>
+                        <input type="text" class="admin-input" id="landing-skills" placeholder="Kotlin, Jetpack Compose, HTML, CSS, JavaScript, Git">
+                    </div>
+
+                    <div class="repeater-section">
+                        <div class="repeater-section__header">
+                            <h3 class="repeater-section__title">Proyectos destacados</h3>
+                            <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm" id="add-project-btn">
+                                + Añadir proyecto
+                            </button>
+                        </div>
+                        <div class="repeater-list" id="landing-projects-list"></div>
+                    </div>
+
+                    <div class="repeater-section">
+                        <div class="repeater-section__header">
+                            <h3 class="repeater-section__title">Certificados</h3>
+                            <button type="button" class="admin-btn admin-btn--secondary admin-btn--sm" id="add-certificate-btn">
+                                + Añadir certificado
+                            </button>
+                        </div>
+                        <div class="repeater-list" id="landing-certificates-list"></div>
+                    </div>
+
+                    <div class="admin-form__actions">
+                        <button type="submit" class="admin-btn admin-btn--primary" id="landing-submit-btn">
+                            Guardar configuración
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: MENSAJES ==================== -->
+        <section class="admin-panel" data-tab-panel="contact" hidden>
+            <div class="admin-card">
+                <div class="admin-card__header">
+                    <div>
+                        <h2 class="admin-card__title">
+                            Bandeja de contacto
+                            <span class="admin-tab__badge" id="contact-count">0</span>
+                        </h2>
+                        <p class="admin-card__subtitle">Mensajes enviados desde el formulario público de la landing.</p>
+                    </div>
+                    <div class="admin-toolbar">
+                        <select class="admin-select admin-select--sm" id="contact-filter-status" aria-label="Filtrar mensajes por estado">
+                            <option value="all">Todos</option>
+                            <option value="unread">No leídos</option>
+                            <option value="read">Leídos</option>
+                            <option value="archived">Archivados</option>
+                        </select>
+                        <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="contact-reload-btn">
+                            Recargar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="admin-list" id="contact-list"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: MÉTRICAS ==================== -->
+        <section class="admin-panel" data-tab-panel="metrics" hidden>
+            <div class="admin-card">
+                <div class="admin-card__header">
+                    <div>
+                        <h2 class="admin-card__title">Métricas y telemetría</h2>
+                        <p class="admin-card__subtitle">Eventos registrados por <code>/api/metrics</code> en Dev-cms.</p>
+                    </div>
+                    <div class="admin-toolbar">
+                        <span class="meta-muted" id="api-endpoint-label"></span>
+                        <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" id="metrics-reload-btn">
+                            Actualizar métricas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" id="metrics-kpis"></div>
+                <div class="metrics-grid" id="metrics-details"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script type="module" src="js/admin.js"></script>
+</body>
+</html>
