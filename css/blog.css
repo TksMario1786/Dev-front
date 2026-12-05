@@ -186,3 +186,18 @@
     justify-content: space-between;
     gap: 12px;
 }
+/* Acceso discreto al panel de administración */
+.footer__admin-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    color: inherit;
+    opacity: 0.14;
+    transition: opacity 0.2s ease;
+}
+
+.footer__admin-trigger:hover,
+.footer__admin-trigger:focus-visible {
+    opacity: 0.85;
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Admin · DevBlog</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="login-body">
+    <div class="login-topbar">
+        <div class="login-topbar__inner">
+            <a href="blog.html" class="login-back">← Volver al DevBlog</a>
+            <span class="login-badge">AUTH · X-API-KEY</span>
+        </div>
+    </div>
+
+    <main class="login-wrapper">
+        <form class="login-card" id="login-form" novalidate>
+            <div class="login-card__header">
+                <span class="login-eyebrow">CONTROL DE ACCESO</span>
+                <h1 class="login-title">Panel Administrador</h1>
+                <p class="login-subtitle">Ingresa tu llave de administrador para gestionar el contenido del sitio.</p>
+            </div>
+
+            <div class="login-error" id="login-error" role="alert" hidden></div>
+
+            <div class="form-group">
+                <label class="form-label" for="api-key">X-API-Key</label>
+                <input
+                    class="form-input"
+                    type="password"
+                    id="api-key"
+                    placeholder="••••••••••••••••••••"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <button type="submit" class="login-btn" id="login-submit">
+                Autenticar y entrar →
+            </button>
+        </form>
+    </main>
+
+    <script type="module" src="js/login.js"></script>
+</body>
+</html>
