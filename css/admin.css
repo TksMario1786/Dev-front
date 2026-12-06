@@ -1,17 +1,21 @@
 /* css/admin.css */
 :root {
-    --adm-bg: #0b0f17;
-    --adm-surface: #121826;
-    --adm-surface-alt: #182133;
-    --adm-border: rgba(148, 163, 184, 0.18);
-    --adm-text: #e2e8f0;
-    --adm-muted: #94a3b8;
-    --adm-accent: #38bdf8;
-    --adm-accent-hover: #0ea5e9;
-    --adm-success: #22c55e;
-    --adm-warning: #f59e0b;
-    --adm-danger: #ef4444;
+    --adm-bg: #080b09;
+    --adm-surface: #121813;
+    --adm-surface-alt: #182019;
+    --adm-border: rgba(151, 177, 154, 0.22);
+    --adm-text: #edf2ed;
+    --adm-muted: #a0aca2;
+    --adm-accent: #91ae94;
+    --adm-accent-hover: #a8c3aa;
+    --adm-success: #82a886;
+    --adm-warning: #c6a56a;
+    --adm-danger: #e27d7d;
     --adm-radius: 10px;
+}
+
+.admin-item__meta > * {
+    min-width: 0;
 }
 
 .admin-body {
@@ -23,8 +27,15 @@
     line-height: 1.5;
 }
 
+.metrics-list__item strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
 .admin-container {
     width: min(1280px, 100% - 2rem);
+    min-width: 0;
     margin-inline: auto;
 }
 
@@ -33,13 +44,14 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(11, 15, 23, 0.9);
+    background: rgba(8, 11, 9, 0.9);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--adm-border);
 }
 
 .admin-topbar__inner {
     display: flex;
+    min-width: 0;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -64,6 +76,7 @@
 .admin-topbar__meta,
 .admin-topbar__links {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 0.6rem;
     flex-wrap: wrap;
@@ -83,9 +96,9 @@
 }
 
 .health-pill--ok {
-    color: #86efac;
-    border-color: rgba(34, 197, 94, 0.35);
-    background: rgba(34, 197, 94, 0.12);
+    color: #b4d2b7;
+    border-color: rgba(130, 168, 134, 0.4);
+    background: rgba(130, 168, 134, 0.14);
 }
 
 .health-pill--error {
@@ -100,7 +113,8 @@
     right: 1.25rem;
     bottom: 1.25rem;
     z-index: 50;
-    max-width: 420px;
+    width: min(420px, calc(100vw - 2.5rem));
+    max-width: 100%;
     padding: 0.85rem 1.1rem;
     border-radius: var(--adm-radius);
     font-size: 0.9rem;
@@ -111,8 +125,8 @@
 }
 
 .admin-toast--success {
-    border-color: rgba(34, 197, 94, 0.5);
-    color: #bbf7d0;
+    border-color: rgba(130, 168, 134, 0.5);
+    color: #c5dcc7;
 }
 
 .admin-toast--error {
@@ -158,7 +172,7 @@
 .admin-tab.is-active {
     color: var(--adm-text);
     background: var(--adm-surface-alt);
-    border-color: rgba(56, 189, 248, 0.4);
+    border-color: rgba(145, 174, 148, 0.42);
 }
 
 .admin-tab__badge {
@@ -183,12 +197,13 @@
 /* Layout & Cards */
 .admin-grid--posts {
     display: grid;
-    grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
     align-items: start;
 }
 
 .admin-card {
+    min-width: 0;
     background: var(--adm-surface);
     border: 1px solid var(--adm-border);
     border-radius: var(--adm-radius);
@@ -220,6 +235,7 @@
 
 .admin-toolbar {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
@@ -234,7 +250,7 @@
 
 .admin-form__row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
     gap: 0.85rem;
 }
 
@@ -273,6 +289,7 @@
 
 .admin-select--sm {
     width: auto;
+    max-width: 100%;
     padding: 0.4rem 0.65rem;
     font-size: 0.82rem;
 }
@@ -328,7 +345,7 @@
 
 .admin-btn--primary {
     background: var(--adm-accent);
-    color: #082f49;
+    color: #101610;
 }
 
 .admin-btn--primary:hover:not(:disabled) {
@@ -419,6 +436,7 @@
 
 .admin-item__actions {
     display: flex;
+    min-width: 0;
     gap: 0.45rem;
     flex-wrap: wrap;
 }
@@ -448,8 +466,8 @@
 
 .status-pill--published,
 .status-pill--read {
-    background: rgba(34, 197, 94, 0.15);
-    color: #86efac;
+    background: rgba(130, 168, 134, 0.16);
+    color: #b4d2b7;
 }
 
 .status-pill--draft,
@@ -466,7 +484,7 @@
 .meta-tag {
     padding: 0.15rem 0.45rem;
     border-radius: 4px;
-    background: rgba(56, 189, 248, 0.14);
+    background: rgba(145, 174, 148, 0.14);
     color: var(--adm-accent);
     font-weight: 600;
 }
@@ -477,8 +495,10 @@
 }
 
 .meta-link {
+    min-width: 0;
     color: var(--adm-accent);
     text-decoration: none;
+    overflow-wrap: anywhere;
 }
 
 .meta-link:hover {
@@ -530,6 +550,7 @@
 
 .avatar-editor__url-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
 }
 
@@ -569,7 +590,7 @@
 
 .repeater-row__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
     gap: 0.65rem;
 }
 
@@ -581,7 +602,7 @@
 /* Metrics */
 .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
     gap: 0.85rem;
     margin-bottom: 1.25rem;
 }
@@ -608,11 +629,12 @@
 
 .metrics-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: 1rem;
 }
 
 .metrics-panel {
+    min-width: 0;
     padding: 1rem;
     border-radius: 8px;
     background: var(--adm-bg);
@@ -636,6 +658,7 @@
 .metrics-list__item {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.75rem;
     padding: 0.45rem 0;
     border-bottom: 1px solid rgba(148, 163, 184, 0.1);
@@ -650,4 +673,20 @@
     .admin-grid--posts {
         grid-template-columns: 1fr;
     }
+}
+
+.admin-grid {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.admin-panel {
+    min-width: 0;
+}
+
+.admin-topbar__brand {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.25rem;
 }

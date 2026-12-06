@@ -126,7 +126,7 @@
 
 .certificates__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: var(--space-4);
 }
 
@@ -137,6 +137,7 @@
 }
 
 .certificate-card {
+    min-width: 0;
     padding: var(--space-4);
     display: flex;
     flex-direction: column;
@@ -158,7 +159,7 @@
 /* === Proyectos === */
 .projects__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
     gap: var(--space-4);
 }
 
@@ -170,6 +171,7 @@
 
 .project-card {
     display: flex;
+    min-width: 0;
     flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--color-border);
@@ -184,6 +186,7 @@
 }
 
 .project-card__content {
+    min-width: 0;
     padding: var(--space-4);
     display: flex;
     flex-direction: column;
@@ -320,13 +323,14 @@
 
 .contact-form__row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: var(--space-3);
 }
 
 .contact-form__field {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     gap: var(--space-1);
 }
 
@@ -339,6 +343,7 @@
 .contact-form__input,
 .contact-form__textarea {
     width: 100%;
+    min-width: 0;
     padding: var(--space-3);
     border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
@@ -384,7 +389,7 @@
 }
 
 .contact-form__status--success {
-    color: #16a34a;
+    color: var(--color-secondary);
 }
 
 .contact-form__status--error {
@@ -406,4 +411,12 @@
     .profile-card {
         padding: var(--space-4);
     }
+}
+
+.profile-card__badge {
+    align-self: flex-start;
+}
+
+.projects {
+    min-width: 0;
 }
