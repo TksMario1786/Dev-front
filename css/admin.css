@@ -690,3 +690,53 @@
     flex-direction: column;
     gap: 0.25rem;
 }
+/* === Subida y vista previa de imágenes en Proyectos / Certificados === */
+.repeater-media {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.75rem;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg);
+}
+
+.repeater-media__preview {
+    width: 96px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    flex-shrink: 0;
+}
+
+.repeater-media__controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.repeater-media__inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+@media (max-width: 640px) {
+    .repeater-media {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .repeater-media__preview {
+        width: 100%;
+        height: 120px;
+    }
+
+    .repeater-media__inputs {
+        grid-template-columns: 1fr;
+    }
+}

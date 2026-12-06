@@ -4,6 +4,8 @@ import { getLanding, updateLanding } from './api.js';
 const DEFAULT_AVATAR_PATH = 'assets/images/perfil.jpg';
 const MAX_AVATAR_DIMENSION = 400;
 const AVATAR_QUALITY = 0.82;
+const MAX_MEDIA_DIMENSION = 800;
+const MEDIA_QUALITY = 0.8;
 
 function escapeHtml(value) {
     return String(value ?? '')
@@ -19,7 +21,11 @@ function estimateDataUrlKB(dataUrl) {
     return Math.max(1, Math.round((base64.length * 3) / 4 / 1024));
 }
 
-function compressImageToDataUrl(file) {
+function compressImageToDataUrl(
+    file,
+    maxDimension = MAX_AVATAR_DIMENSION,
+    quality = AVATAR_QUALITY
+) {
     return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith('image/')) {
             reject(new Error('Selecciona un archivo de imagen válido (JPG, PNG o WebP).'));
@@ -34,7 +40,7 @@ function compressImageToDataUrl(file) {
             img.onload = () => {
                 const scale = Math.min(
                     1,
-                    MAX_AVATAR_DIMENSION / Math.max(img.width, img.height)
+                    maxDimension / Math.max(img.width, img.height)
                 );
                 const width = Math.max(1, Math.round(img.width * scale));
                 const height = Math.max(1, Math.round(img.height * scale));
@@ -48,7 +54,7 @@ function compressImageToDataUrl(file) {
                 ctx.fillRect(0, 0, width, height);
                 ctx.drawImage(img, 0, 0, width, height);
 
-                const dataUrl = canvas.toDataURL('image/jpeg', AVATAR_QUALITY);
+                const dataUrl = canvas.toDataURL('image/jpeg', quality);
                 resolve({ dataUrl, width, height, sizeKB: estimateDataUrlKB(dataUrl) });
             };
             img.src = reader.result;
@@ -57,22 +63,113 @@ function compressImageToDataUrl(file) {
     });
 }
 
+function bindRepeaterMediaControls(row, initialImage = '') {
+    const hiddenInput = row.querySelector('[data-field="image"]');
+    const fileInput = row.querySelector('[data-media-file]');
+    const urlInput = row.querySelector('[data-media-url]');
+    const previewImg = row.querySelector('[data-media-preview]');
+    const infoText = row.querySelector('[data-media-info]');
+    const clearBtn = row.querySelector('[data-media-clear]');
+
+    const renderMediaState = (src, label = '') => {
+        hiddenInput.value = src || '';
+        if (src) {
+            previewImg.onerror = () => {
+                previewImg.onerror = null;
+                previewImg.hidden = true;
+            };
+            previewImg.src = src;
+            previewImg.hidden = false;
+            clearBtn.hidden = false;
+        } else {
+            previewImg.removeAttribute('src');
+            previewImg.hidden = true;
+            clearBtn.hidden = true;
+        }
+        infoText.textContent = label;
+    };
+
+    if (initialImage.startsWith('data:image/')) {
+        urlInput.value = '';
+        renderMediaState(
+            initialImage,
+            `Imagen guardada en el CMS (~${estimateDataUrlKB(initialImage)} KB).`
+        );
+    } else if (initialImage) {
+        urlInput.value = initialImage;
+        renderMediaState(initialImage, 'Usando URL o ruta configurada.');
+    } else {
+        renderMediaState('', 'Sin imagen (opcional).');
+    }
+
+    fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+
+        infoText.textContent = 'Comprimiendo imagen...';
+        try {
+            const { dataUrl, width, height, sizeKB } = await compressImageToDataUrl(
+                file,
+                MAX_MEDIA_DIMENSION,
+                MEDIA_QUALITY
+            );
+            urlInput.value = '';
+            renderMediaState(
+                dataUrl,
+                `Lista para guardar (${width}×${height} px · ~${sizeKB} KB).`
+            );
+        } catch (err) {
+            infoText.textContent = err.message;
+        } finally {
+            fileInput.value = '';
+        }
+    });
+
+    urlInput.addEventListener('input', () => {
+        const manualUrl = urlInput.value.trim();
+        renderMediaState(
+            manualUrl,
+            manualUrl ? 'Vista previa desde URL o ruta.' : 'Sin imagen (opcional).'
+        );
+    });
+
+    clearBtn.addEventListener('click', () => {
+        urlInput.value = '';
+        fileInput.value = '';
+        renderMediaState('', 'Imagen quitada. Pulsa "Guardar configuración" para aplicar.');
+    });
+}
+
 function createProjectRow(project = {}) {
     const row = document.createElement('div');
     row.className = 'repeater-row';
     const techs = Array.isArray(project.technologies) ? project.technologies.join(', ') : '';
+    const initialImage = project.image || project.image_url || '';
+
     row.innerHTML = `
         <div class="repeater-row__grid">
             <input type="text" class="admin-input" data-field="name" placeholder="Nombre del proyecto" value="${escapeHtml(project.name || project.title || '')}">
             <input type="url" class="admin-input" data-field="repository" placeholder="URL del repositorio (GitHub)" value="${escapeHtml(project.repository || project.repo_url || project.url || '')}">
             <input type="text" class="admin-input" data-field="technologies" placeholder="Tecnologías (separadas por coma)" value="${escapeHtml(techs)}">
-            <input type="text" class="admin-input" data-field="image" placeholder="URL o ruta de imagen (opcional)" value="${escapeHtml(project.image || project.image_url || '')}">
+        </div>
+        <div class="repeater-media">
+            <img alt="Vista previa del proyecto" class="repeater-media__preview" data-media-preview hidden>
+            <div class="repeater-media__controls">
+                <input type="hidden" data-field="image">
+                <div class="repeater-media__inputs">
+                    <input type="file" class="admin-input" data-media-file accept="image/jpeg,image/png,image/webp">
+                    <input type="text" class="admin-input" data-media-url placeholder="O pega una URL / ruta de imagen">
+                    <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-media-clear hidden>Quitar</button>
+                </div>
+                <p class="admin-help" data-media-info></p>
+            </div>
         </div>
         <textarea class="admin-textarea" rows="2" data-field="description" placeholder="Descripción corta del proyecto">${escapeHtml(project.description || '')}</textarea>
         <div class="repeater-row__footer">
             <button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-remove-row>Quitar proyecto</button>
         </div>
     `;
+    bindRepeaterMediaControls(row, initialImage);
     row.querySelector('[data-remove-row]').addEventListener('click', () => row.remove());
     return row;
 }
@@ -80,15 +177,29 @@ function createProjectRow(project = {}) {
 function createCertificateRow(cert = {}) {
     const row = document.createElement('div');
     row.className = 'repeater-row';
+    const initialImage = cert.image || cert.image_url || '';
+
     row.innerHTML = `
         <div class="repeater-row__grid">
             <input type="text" class="admin-input" data-field="title" placeholder="Título del certificado" value="${escapeHtml(cert.title || cert.name || '')}">
-            <input type="text" class="admin-input" data-field="image" placeholder="URL o ruta de imagen (opcional)" value="${escapeHtml(cert.image || cert.image_url || '')}">
+        </div>
+        <div class="repeater-media">
+            <img alt="Vista previa del certificado" class="repeater-media__preview" data-media-preview hidden>
+            <div class="repeater-media__controls">
+                <input type="hidden" data-field="image">
+                <div class="repeater-media__inputs">
+                    <input type="file" class="admin-input" data-media-file accept="image/jpeg,image/png,image/webp">
+                    <input type="text" class="admin-input" data-media-url placeholder="O pega una URL / ruta de imagen">
+                    <button type="button" class="admin-btn admin-btn--ghost admin-btn--sm" data-media-clear hidden>Quitar</button>
+                </div>
+                <p class="admin-help" data-media-info></p>
+            </div>
         </div>
         <div class="repeater-row__footer">
             <button type="button" class="admin-btn admin-btn--danger admin-btn--sm" data-remove-row>Quitar certificado</button>
         </div>
     `;
+    bindRepeaterMediaControls(row, initialImage);
     row.querySelector('[data-remove-row]').addEventListener('click', () => row.remove());
     return row;
 }
