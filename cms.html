@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DevCMS: plataforma desacoplada para administrar contenido, medir tráfico y generar sitios estáticos listos para producción.">
+    <meta name="theme-color" content="#F5F7F4">
+    <title>DevCMS | CMS desacoplado y generador estático</title>
+    <link rel="stylesheet" href="css/global.css">
+    <style>
+        .cms-site {
+            --cms-container: 1160px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .cms-container {
+            width: min(100% - 2rem, var(--cms-container));
+            margin-inline: auto;
+        }
+
+        .cms-header {
+            position: sticky;
+            z-index: 10;
+            top: 0;
+            border-bottom: 1px solid var(--color-border);
+            background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+            backdrop-filter: blur(16px);
+        }
+
+        .cms-header__inner,
+        .cms-nav,
+        .cms-nav__links {
+            display: flex;
+            align-items: center;
+        }
+
+        .cms-header__inner {
+            min-height: 76px;
+            justify-content: space-between;
+            gap: var(--space-6);
+        }
+
+        .cms-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-3);
+            color: var(--color-text-main);
+            font-size: var(--text-lg);
+            font-weight: 750;
+            letter-spacing: -0.04em;
+        }
+
+        .cms-brand__mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 11px;
+            background: var(--color-primary);
+            color: var(--color-bg);
+            font-size: var(--text-sm);
+            letter-spacing: -0.06em;
+        }
+
+        .cms-brand__suffix {
+            margin-left: -0.55rem;
+            color: var(--color-secondary);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+
+        .cms-nav {
+            gap: var(--space-8);
+        }
+
+        .cms-nav__links {
+            gap: var(--space-6);
+        }
+
+        .cms-nav__link {
+            color: var(--color-text-muted);
+            font-size: var(--text-sm);
+            font-weight: 550;
+            transition: color var(--transition-base);
+        }
+
+        .cms-nav__link:hover,
+        .cms-footer a:hover {
+            color: var(--color-primary);
+        }
+
+        .cms-button {
+            display: inline-flex;
+            min-height: 46px;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: 0.7rem 1.1rem;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-surface);
+            color: var(--color-text-main);
+            font-size: var(--text-sm);
+            font-weight: 650;
+            transition: transform var(--transition-base), background var(--transition-base), border-color var(--transition-base);
+        }
+
+        .cms-button:hover {
+            transform: translateY(-2px);
+            border-color: var(--color-secondary);
+        }
+
+        .cms-button--primary {
+            border-color: var(--color-primary);
+            background: var(--color-primary);
+            color: var(--color-bg);
+        }
+
+        .cms-button--primary:hover {
+            border-color: var(--color-secondary);
+            background: var(--color-secondary);
+        }
+
+        .cms-hero {
+            position: relative;
+            padding: clamp(4.5rem, 9vw, 8rem) 0 clamp(4rem, 8vw, 7rem);
+        }
+
+        .cms-hero::before {
+            position: absolute;
+            z-index: -1;
+            top: 1rem;
+            right: -15rem;
+            width: 38rem;
+            height: 38rem;
+            border: 1px solid color-mix(in srgb, var(--color-secondary) 18%, transparent);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4rem color-mix(in srgb, var(--color-secondary) 4%, transparent),
+                0 0 0 8rem color-mix(in srgb, var(--color-secondary) 3%, transparent);
+            content: "";
+            pointer-events: none;
+        }
+
+        .cms-hero__grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+            align-items: center;
+            gap: clamp(2.5rem, 7vw, 6rem);
+        }
+
+        .cms-eyebrow,
+        .cms-section-label {
+            color: var(--color-secondary);
+            font-size: var(--text-xs);
+            font-weight: 750;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .cms-status {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-bottom: var(--space-6);
+            padding: 0.45rem 0.75rem;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-full);
+            background: var(--color-surface);
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+            font-weight: 600;
+        }
+
+        .cms-status__dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d3a657;
+            box-shadow: 0 0 0 3px color-mix(in srgb, #d3a657 15%, transparent);
+        }
+
+        .cms-status[data-state="online"] .cms-status__dot {
+            background: #4a9b63;
+            box-shadow: 0 0 0 3px color-mix(in srgb, #4a9b63 16%, transparent);
+        }
+
+        .cms-status[data-state="offline"] .cms-status__dot {
+            background: #c16a59;
+            box-shadow: 0 0 0 3px color-mix(in srgb, #c16a59 16%, transparent);
+        }
+
+        .cms-hero__title {
+            max-width: 720px;
+            margin-bottom: var(--space-6);
+            font-size: clamp(2.65rem, 6.4vw, 5rem);
+            font-weight: 720;
+            letter-spacing: -0.065em;
+            line-height: 1.03;
+        }
+
+        .cms-hero__title span {
+            color: var(--color-secondary);
+        }
+
+        .cms-hero__description {
+            max-width: 610px;
+            font-size: clamp(1.05rem, 2vw, 1.2rem);
+            line-height: var(--line-height-relaxed);
+        }
+
+        .cms-hero__actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+            margin-top: var(--space-8);
+        }
+
+        .cms-hero__stack {
+            margin-top: var(--space-6);
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+        }
+
+        .cms-architecture {
+            position: relative;
+            display: grid;
+            gap: var(--space-3);
+            padding: clamp(1.2rem, 3vw, 2rem);
+            border: 1px solid var(--color-border);
+            border-radius: 1.25rem;
+            background:
+                linear-gradient(145deg, color-mix(in srgb, var(--color-surface) 96%, var(--color-secondary)), var(--color-surface) 68%);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .cms-architecture__top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: var(--space-3);
+            border-bottom: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+            font-weight: 650;
+        }
+
+        .cms-window-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .cms-window-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--color-border);
+        }
+
+        .cms-layer {
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-surface);
+        }
+
+        .cms-layer__icon {
+            display: grid;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--color-bg);
+            color: var(--color-primary);
+            font-size: var(--text-xs);
+            font-weight: 750;
+        }
+
+        .cms-layer__name {
+            color: var(--color-text-main);
+            font-size: var(--text-sm);
+            font-weight: 700;
+        }
+
+        .cms-layer__detail {
+            margin-top: 2px;
+            color: var(--color-text-muted);
+            font-size: var(--text-xs);
+        }
+
+        .cms-layer__tag {
+            padding: 0.3rem 0.5rem;
+            border-radius: var(--radius-full);
+            background: var(--color-bg);
+            color: var(--color-secondary);
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+
+        .cms-connector {
+            width: 1px;
+            height: 12px;
+            margin-inline: 20px;
+            background: var(--color-border);
+        }
+
+        .cms-section {
+            padding: clamp(4rem, 8vw, 6.5rem) 0;
+        }
+
+        .cms-section--muted {
+            border-block: 1px solid var(--color-border);
+            background: color-mix(in srgb, var(--color-surface) 55%, var(--color-bg));
+        }
+
+        .cms-section__heading {
+            max-width: 660px;
+            margin-bottom: var(--space-8);
+        }
+
+        .cms-section__heading h2 {
+            margin-top: var(--space-3);
+            font-size: clamp(1.9rem, 4vw, 2.8rem);
+            letter-spacing: -0.045em;
+        }
+
+        .cms-section__heading p {
+            margin-top: var(--space-3);
+            font-size: var(--text-base);
+            line-height: var(--line-height-relaxed);
+        }
+
+        .cms-modules {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-4);
+        }
+
+        .cms-module {
+            min-height: 220px;
+            padding: clamp(1.25rem, 3vw, 2rem);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            background: var(--color-surface);
+            box-shadow: var(--shadow-sm);
+            transition: border-color var(--transition-base), transform var(--transition-base), box-shadow var(--transition-base);
+        }
+
+        .cms-module:hover {
+            transform: translateY(-3px);
+            border-color: color-mix(in srgb, var(--color-secondary) 55%, var(--color-border));
+            box-shadow: var(--shadow-md);
+        }
+
+        .cms-module__number {
+            display: inline-block;
+            margin-bottom: var(--space-6);
+            color: var(--color-secondary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: var(--text-xs);
+        }
+
+        .cms-module h3 {
+            margin-bottom: var(--space-3);
+            font-size: var(--text-xl);
+            letter-spacing: -0.025em;
+        }
+
+        .cms-module p {
+            font-size: var(--text-sm);
+            line-height: var(--line-height-relaxed);
+        }
+
+        .cms-module code,
+        .cms-endpoint code {
+            padding: 0.12rem 0.35rem;
+            border-radius: 4px;
+            background: var(--color-bg);
+            color: var(--color-primary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.9em;
+        }
+
+        .cms-module__link {
+            display: inline-block;
+            margin-top: var(--space-4);
+            color: var(--color-primary);
+            font-size: var(--text-sm);
+            font-weight: 700;
+        }
+
+        .cms-module__link:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .cms-endpoints {
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            background: var(--color-surface);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cms-endpoint {
+            display: grid;
+            grid-template-columns: minmax(240px, 1.2fr) minmax(130px, 0.8fr) auto;
+            align-items: center;
+            gap: var(--space-4);
+            padding: var(--space-4) var(--space-6);
+        }
+
+        .cms-endpoint + .cms-endpoint {
+            border-top: 1px solid var(--color-border);
+        }
+
+        .cms-endpoint__route {
+            color: var(--color-text-main);
+            font-size: var(--text-sm);
+            font-weight: 650;
+        }
+
+        .cms-endpoint__method {
+            display: inline-block;
+            min-width: 3.4rem;
+            margin-right: var(--space-2);
+            color: var(--color-secondary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: var(--text-xs);
+            font-weight: 800;
+        }
+
+        .cms-endpoint__description {
+            color: var(--color-text-muted);
+            font-size: var(--text-sm);
+        }
+
+        .cms-endpoint__link {
+            color: var(--color-primary);
+            font-size: var(--text-sm);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .cms-endpoint__link:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .cms-callout {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-6);
+            margin-top: var(--space-8);
+            padding: clamp(1.25rem, 4vw, 2rem);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            background: var(--color-surface);
+        }
+
+        .cms-callout h3 {
+            font-size: var(--text-lg);
+        }
+
+        .cms-callout p {
+            margin-top: var(--space-2);
+            font-size: var(--text-sm);
+        }
+
+        .cms-footer {
+            padding: var(--space-8) 0;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .cms-footer__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-6);
+        }
+
+        .cms-footer__brand {
+            color: var(--color-text-muted);
+            font-size: var(--text-sm);
+        }
+
+        .cms-footer__links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-5);
+            color: var(--color-text-muted);
+            font-size: var(--text-sm);
+            font-weight: 550;
+        }
+
+        a:focus-visible {
+            outline: 3px solid color-mix(in srgb, var(--color-secondary) 70%, transparent);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 760px) {
+            .cms-header__inner {
+                min-height: 68px;
+            }
+
+            .cms-nav {
+                gap: var(--space-3);
+            }
+
+            .cms-nav__links {
+                gap: var(--space-3);
+            }
+
+            .cms-nav__link {
+                font-size: var(--text-xs);
+            }
+
+            .cms-nav__login {
+                min-height: 40px;
+                padding-inline: 0.75rem;
+                font-size: var(--text-xs);
+            }
+
+            .cms-hero__grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cms-architecture {
+                max-width: 560px;
+            }
+
+            .cms-endpoint {
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: var(--space-2) var(--space-4);
+                padding: var(--space-4);
+            }
+
+            .cms-endpoint__description {
+                grid-column: 1;
+                padding-left: 3.65rem;
+            }
+
+            .cms-endpoint__link {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .cms-container {
+                width: min(100% - 1.5rem, var(--cms-container));
+            }
+
+            .cms-header__inner {
+                flex-wrap: wrap;
+                padding-block: var(--space-3);
+            }
+
+            .cms-brand {
+                font-size: var(--text-base);
+            }
+
+            .cms-nav {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .cms-nav__links {
+                gap: var(--space-3);
+            }
+
+            .cms-nav__link {
+                font-size: 0.72rem;
+            }
+
+            .cms-nav__login {
+                min-height: 36px;
+                padding-inline: var(--space-3);
+            }
+
+            .cms-hero {
+                padding-top: var(--space-12);
+            }
+
+            .cms-hero__title {
+                font-size: clamp(2.45rem, 13vw, 3.6rem);
+            }
+
+            .cms-hero__actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .cms-hero__actions .cms-button {
+                width: 100%;
+            }
+
+            .cms-modules {
+                grid-template-columns: 1fr;
+            }
+
+            .cms-module {
+                min-height: 0;
+            }
+
+            .cms-module__number {
+                margin-bottom: var(--space-4);
+            }
+
+            .cms-endpoint {
+                grid-template-columns: 1fr;
+            }
+
+            .cms-endpoint__description {
+                grid-column: auto;
+                padding-left: 0;
+            }
+
+            .cms-endpoint__link {
+                grid-column: auto;
+                grid-row: auto;
+            }
+
+            .cms-callout,
+            .cms-footer__inner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cms-site">
+        <header class="cms-header">
+            <div class="cms-container cms-header__inner">
+                <a class="cms-brand" href="cms.html" aria-label="DevCMS, inicio">
+                    <span class="cms-brand__mark" aria-hidden="true">D</span>
+                    <span>DevCMS</span>
+                    <span class="cms-brand__suffix">PLATFORM</span>
+                </a>
+                <nav class="cms-nav" aria-label="Navegación principal">
+                    <div class="cms-nav__links">
+                        <a class="cms-nav__link" href="index.html">Portafolio</a>
+                        <a class="cms-nav__link" href="blog.html">Blog Dev</a>
+                        <a class="cms-nav__link" href="https://dev-cms-carlos-mario.vercel.app/docs" target="_blank" rel="noopener noreferrer">API Docs <span aria-hidden="true">↗</span></a>
+                    </div>
+                    <a class="cms-button cms-button--primary cms-nav__login" href="login.html">Consola Admin <span aria-hidden="true">→</span></a>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <section class="cms-hero" id="inicio">
+                <div class="cms-container cms-hero__grid">
+                    <div>
+                        <span class="cms-status" id="api-status" data-state="checking" role="status" aria-live="polite">
+                            <span class="cms-status__dot" aria-hidden="true"></span>
+                            <span id="api-status-text">Comprobando API…</span>
+                        </span>
+                        <p class="cms-eyebrow">Contenido libre de dependencias</p>
+                        <h1 class="cms-hero__title">Publica con control.<br><span>Entrega en estático.</span></h1>
+                        <p class="cms-hero__description">DevCMS es una plataforma desacoplada que reúne la gestión de contenido, las métricas de tus sitios y un generador de páginas HTML listas para producción.</p>
+                        <div class="cms-hero__actions">
+                            <a class="cms-button cms-button--primary" href="login.html">Acceder a la Consola CMS <span aria-hidden="true">→</span></a>
+                            <a class="cms-button" href="https://dev-cms-carlos-mario.vercel.app/docs" target="_blank" rel="noopener noreferrer">Ver Documentación REST <span aria-hidden="true">↗</span></a>
+                        </div>
+                        <p class="cms-hero__stack">FastAPI <span aria-hidden="true">·</span> PostgreSQL (Neon) <span aria-hidden="true">·</span> Frontend estático</p>
+                    </div>
+
+                    <div class="cms-architecture" aria-label="Diagrama de arquitectura de DevCMS">
+                        <div class="cms-architecture__top">
+                            <span>ARQUITECTURA DEL SISTEMA</span>
+                            <span class="cms-window-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                        </div>
+                        <div class="cms-layer">
+                            <span class="cms-layer__icon" aria-hidden="true">UI</span>
+                            <div>
+                                <p class="cms-layer__name">Consola y sitios</p>
+                                <p class="cms-layer__detail">HTML · CSS · Vanilla JS</p>
+                            </div>
+                            <span class="cms-layer__tag">Frontend</span>
+                        </div>
+                        <div class="cms-connector" aria-hidden="true"></div>
+                        <div class="cms-layer">
+                            <span class="cms-layer__icon" aria-hidden="true">API</span>
+                            <div>
+                                <p class="cms-layer__name">API desacoplada</p>
+                                <p class="cms-layer__detail">REST · FastAPI · Swagger</p>
+                            </div>
+                            <span class="cms-layer__tag">Backend</span>
+                        </div>
+                        <div class="cms-connector" aria-hidden="true"></div>
+                        <div class="cms-layer">
+                            <span class="cms-layer__icon" aria-hidden="true">DB</span>
+                            <div>
+                                <p class="cms-layer__name">Contenido persistente</p>
+                                <p class="cms-layer__detail">PostgreSQL serverless</p>
+                            </div>
+                            <span class="cms-layer__tag">Neon</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cms-section cms-section--muted" id="modulos" aria-labelledby="modules-title">
+                <div class="cms-container">
+                    <div class="cms-section__heading">
+                        <span class="cms-section-label">Una plataforma, cuatro piezas</span>
+                        <h2 id="modules-title">El contenido, de punta a punta.</h2>
+                        <p>Administra desde un solo lugar y sirve páginas rápidas, con la API disponible para integrar cada parte del flujo.</p>
+                    </div>
+
+                    <div class="cms-modules">
+                        <article class="cms-module">
+                            <span class="cms-module__number">01 / GESTIÓN</span>
+                            <h3>Consola de administración</h3>
+                            <p>Acceso con <code>X-API-Key</code> para gestionar artículos con operaciones CRUD, editar el perfil y los proyectos con compresión automática de imágenes, y revisar mensajes recibidos.</p>
+                            <a class="cms-module__link" href="login.html">Entrar a la consola <span aria-hidden="true">→</span></a>
+                        </article>
+                        <article class="cms-module">
+                            <span class="cms-module__number">02 / API REST</span>
+                            <h3>Backend desacoplado</h3>
+                            <p>FastAPI conecta los clientes con PostgreSQL serverless en Neon. La documentación interactiva de los endpoints se genera y publica con Swagger UI.</p>
+                            <a class="cms-module__link" href="https://dev-cms-carlos-mario.vercel.app/docs" target="_blank" rel="noopener noreferrer">Explorar la API <span aria-hidden="true">↗</span></a>
+                        </article>
+                        <article class="cms-module">
+                            <span class="cms-module__number">03 / TELEMETRÍA</span>
+                            <h3>Métricas para sitios estáticos</h3>
+                            <p>Una llamada ligera a <code>POST /api/activity</code> registra visitas y actividad. Consulta las analíticas agregadas desde el panel de administración.</p>
+                        </article>
+                        <article class="cms-module">
+                            <span class="cms-module__number">04 / PUBLICACIÓN</span>
+                            <h3>Generador de páginas estáticas</h3>
+                            <p>El motor pre-renderiza HTML puro en el servidor, sin depender de JavaScript en el navegador, y permite exportar el sitio completo como archivo <code>.zip</code>.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cms-section" id="endpoints" aria-labelledby="endpoints-title">
+                <div class="cms-container">
+                    <div class="cms-section__heading">
+                        <span class="cms-section-label">API en vivo</span>
+                        <h2 id="endpoints-title">Prueba los endpoints públicos.</h2>
+                        <p>Abre las páginas generadas, descarga una exportación o explora el contrato de la API.</p>
+                    </div>
+
+                    <div class="cms-endpoints" role="list" aria-label="Endpoints públicos de DevCMS">
+                        <div class="cms-endpoint" role="listitem">
+                            <p class="cms-endpoint__route"><span class="cms-endpoint__method">GET</span><code>/api/static/landing</code></p>
+                            <p class="cms-endpoint__description">Landing HTML generada</p>
+                            <a class="cms-endpoint__link" href="https://dev-cms-carlos-mario.vercel.app/api/static/landing" target="_blank" rel="noopener noreferrer">Ver HTML generado ↗</a>
+                        </div>
+                        <div class="cms-endpoint" role="listitem">
+                            <p class="cms-endpoint__route"><span class="cms-endpoint__method">GET</span><code>/api/static/blog</code></p>
+                            <p class="cms-endpoint__description">Blog estático generado</p>
+                            <a class="cms-endpoint__link" href="https://dev-cms-carlos-mario.vercel.app/api/static/blog" target="_blank" rel="noopener noreferrer">Ver Blog estático ↗</a>
+                        </div>
+                        <div class="cms-endpoint" role="listitem">
+                            <p class="cms-endpoint__route"><span class="cms-endpoint__method">GET</span><code>/api/static/export-zip</code></p>
+                            <p class="cms-endpoint__description">Exportación del sitio completo</p>
+                            <a class="cms-endpoint__link" href="https://dev-cms-carlos-mario.vercel.app/api/static/export-zip">Descargar sitio .ZIP ↓</a>
+                        </div>
+                        <div class="cms-endpoint" role="listitem">
+                            <p class="cms-endpoint__route"><span class="cms-endpoint__method">GET</span><code>/docs</code></p>
+                            <p class="cms-endpoint__description">Documentación interactiva</p>
+                            <a class="cms-endpoint__link" href="https://dev-cms-carlos-mario.vercel.app/docs" target="_blank" rel="noopener noreferrer">Abrir Swagger UI ↗</a>
+                        </div>
+                    </div>
+
+                    <div class="cms-callout">
+                        <div>
+                            <h3>¿Listo para gestionar tu contenido?</h3>
+                            <p>Accede al panel para administrar publicaciones, configuración y analíticas.</p>
+                        </div>
+                        <a class="cms-button cms-button--primary" href="login.html">Acceder al CMS <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="cms-footer">
+            <div class="cms-container cms-footer__inner">
+                <p class="cms-footer__brand">DevCMS <span aria-hidden="true">·</span> Plataforma de contenido desacoplada</p>
+                <nav class="cms-footer__links" aria-label="Navegación del pie de página">
+                    <a href="index.html">Portafolio</a>
+                    <a href="blog.html">Blog Dev</a>
+                    <a href="cms.html" aria-current="page">DevCMS</a>
+                    <a href="login.html">Consola Admin</a>
+                </nav>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { trackActivity } from './js/api.js';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            trackActivity('navigation_view', '/cms');
+
+            const status = document.getElementById('api-status');
+            const statusText = document.getElementById('api-status-text');
+            const controller = new AbortController();
+            const timeout = window.setTimeout(() => controller.abort(), 4000);
+
+            fetch('https://dev-cms-carlos-mario.vercel.app/openapi.json', {
+                signal: controller.signal,
+                headers: { Accept: 'application/json' }
+            })
+                .then((response) => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    status.dataset.state = 'online';
+                    statusText.textContent = 'API Operativa en Vercel';
+                })
+                .catch(() => {
+                    status.dataset.state = 'offline';
+                    statusText.textContent = 'API no disponible en este momento';
+                })
+                .finally(() => window.clearTimeout(timeout));
+        });
+    </script>
+</body>
+</html>
